@@ -3,7 +3,7 @@
 class Mailbox < Formula
   desc "Wake idle coding agents on real-world events instead of polling"
   homepage "https://github.com/mikey-relevanceai/agent-mailbox"
-  version "0.2.0"
+  version "0.3.0"
   license "MIT"
 
   # The github-pr adapter reaches GitHub by shelling out to `gh`, and a missing
@@ -15,19 +15,19 @@ class Mailbox < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.2.0/mailbox-0.2.0-aarch64-apple-darwin.tar.gz"
-      sha256 "d7d87cea176a4f5ed5b673a57df2de5bc2acad54bb58ed0b6bf53725ffaf7344"
+      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.0/mailbox-0.3.0-aarch64-apple-darwin.tar.gz"
+      sha256 "d27ca6b79e54619240965888687441f605b5acfa4dfa534996f199d6640ef1e1"
     end
     on_intel do
-      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.2.0/mailbox-0.2.0-x86_64-apple-darwin.tar.gz"
-      sha256 "244b06a2ae562ca9c78e7aafff700c5d57e244db82083cbbdea4b463627ee7a4"
+      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.0/mailbox-0.3.0-x86_64-apple-darwin.tar.gz"
+      sha256 "cc180952e6f5aa3f456a97612738a70847db995c66e825222fe685642ec1dd5d"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.2.0/mailbox-0.2.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "d708fe03c65fbab8b9160d19e51bc18442a311fd954bcedec5c5660c6fdcc730"
+      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.0/mailbox-0.3.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "ece99e6c1da0f10765bba2780b23d201d390902cbbef7bfce7d723dbed7fa8e6"
     end
   end
 
