@@ -3,7 +3,7 @@
 class Mailbox < Formula
   desc "Wake idle coding agents on real-world events instead of polling"
   homepage "https://github.com/mikey-relevanceai/agent-mailbox"
-  version "0.3.1"
+  version "0.3.2"
   license "MIT"
 
   # The github-pr adapter reaches GitHub by shelling out to `gh`, and a missing
@@ -15,19 +15,19 @@ class Mailbox < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.1/mailbox-0.3.1-aarch64-apple-darwin.tar.gz"
-      sha256 "d1635e9f3d2a79c9402b7b5779a27cf5d43bc903be77758d2c0c996a723f4f7a"
+      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.2/mailbox-0.3.2-aarch64-apple-darwin.tar.gz"
+      sha256 "c2b74ff63635d1a03c7cb1734ed1be2989cec2475c54c69a94e0cb3ce7813b64"
     end
     on_intel do
-      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.1/mailbox-0.3.1-x86_64-apple-darwin.tar.gz"
-      sha256 "6b77743ddaa10a9ac343c11b383c4a6dad0054618dc4fd18d36bf98c8ed9af48"
+      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.2/mailbox-0.3.2-x86_64-apple-darwin.tar.gz"
+      sha256 "45a5663003048d691397970896c2ae8438e86ffac5c1aa796e9d07dd62368e04"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.1/mailbox-0.3.1-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "f76c9b4d30bb648b9180d7ce2562c30767c1abb026bb7f68703d55479c210111"
+      url "https://github.com/mikey-relevanceai/agent-mailbox/releases/download/v0.3.2/mailbox-0.3.2-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "833e7357626f37c0f850c7cf02c4e92818d172a28b82b29eabcf034bc002f338"
     end
   end
 
@@ -57,7 +57,51 @@ class Mailbox < Formula
       Check what is missing with:
 
           mailbox doctor
+
+      Homebrew does not let a formula start its own service. Start the daemon
+      (`mailbox serve`) as a login service with:
+
+          brew services start mailbox
+
+      Its log is #{var}/log/mailbox.log.
+
+      Only one daemon can own ~/.agent-mailbox. If you already run
+      `mailbox serve` some other way (a hand-made LaunchAgent, a systemd unit,
+      a tmux pane), stop that first, or this one restarts every 10 seconds
+      against the lock.
+
+      `brew upgrade mailbox` does not restart the daemon. If you started it
+      with `brew services`, restart it afterwards and re-run the two setup
+      commands above:
+
+          brew services restart mailbox
+
+      On Linux the service is a systemd user unit, which stops when you log out
+      unless lingering is on:
+
+          loginctl enable-linger "$USER"
     EOS
+  end
+
+  # `mailbox serve` as a per-user login service: a LaunchAgent on macOS, a
+  # systemd user unit on Linux. Never root: the daemon reads the user's Claude
+  # Code sessions and writes their inbox sockets.
+  service do
+    # opt_bin, not bin: `brew upgrade` deletes the versioned path (ADR-0025).
+    run [opt_bin/"mailbox", "serve"]
+    keep_alive true
+    # Wait 10s between restarts so a daemon that cannot start (another one holds
+    # the lock) retries quietly instead of spinning. throttle_interval is the
+    # macOS knob. restart_delay is the Linux one (RestartSec): without it systemd
+    # restarts after 100ms, hits its default 5-starts-in-10s limit and gives up
+    # for good. launchd ignores the TimeOut key restart_delay also writes.
+    throttle_interval 10
+    restart_delay 10
+    # launchd and systemd both start jobs with a PATH lacking Homebrew's bin, so
+    # the github-pr adapter would not find `gh`.
+    environment_variables PATH: std_service_path_env
+    log_path var/"log/mailbox.log"
+    error_log_path var/"log/mailbox.log"
   end
 
   test do
